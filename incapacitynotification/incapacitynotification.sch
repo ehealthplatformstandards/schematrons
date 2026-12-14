@@ -107,7 +107,7 @@ Iteration   : 2
 			Expected birth giving date must be present for a female self-employed pregnancy. (Number: <iso:value-of select="count(//kmehr:transaction/kmehr:item/kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='expectedbirthgivingdate'])"/>)
 			</iso:assert>
 			<iso:assert test="count(//kmehr:transaction/kmehr:item/kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='maternityleave']) &gt; 0" id="Maternity_leave" role="ERROR" flag="structure">
-			Maternity leave must be present for a female self-employed pregnancy. (Number: <iso:value-of select="count(//kmehr:transaction/kmehr:item/kmehr:cd[@S='CD-ITEM' and .='maternityleave'])"/>)
+			Maternity leave must be present for a female self-employed pregnancy. (Number: <iso:value-of select="count(//kmehr:transaction/kmehr:item/kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='maternityleave'])"/>)
 			</iso:assert>
 	</iso:rule>
 	<iso:rule context="kmehr:header/kmehr:recipient/kmehr:hcparty/kmehr:id">
@@ -215,7 +215,7 @@ Iteration   : 2
 	<iso:title>DATASET B recipient checks</iso:title>
 	<iso:rule context="kmehr:header[kmehr:recipient/kmehr:hcparty/kmehr:id[(@S='ID-CBE') and normalize-space(.)='0869909460']]">
 			<iso:assert test="following-sibling::kmehr:folder/kmehr:transaction/kmehr:cd[@S='CD-TRANSACTION-INC-NOT'] = 'b'" id="PoliceRecipientOnlyForDatasetB" role="ERROR" flag="business">
-			The recipient CBE=0869909460 is only allowed in Dataset B. (Actual: <iso:value-of select="kmehr:cd[@S='CD-TRANSACTION-INC-NOT']"/>)
+			The recipient CBE=0869909460 is only allowed in Dataset B. (Actual: <iso:value-of select="following-sibling::kmehr:folder/kmehr:transaction/kmehr:cd[@S='CD-TRANSACTION-INC-NOT']"/>)
 			</iso:assert>
 	</iso:rule>
 </iso:pattern>
@@ -225,7 +225,7 @@ Iteration   : 2
 	<iso:title>DATASET C structure checks</iso:title>
 	<iso:rule context="//kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='c']]" >
 			<iso:assert test="not(kmehr:author/kmehr:hcparty/kmehr:id[@S='INSS'])" id="Author" role="ERROR" flag="structure"  >
-			Author can't have an INSS when dataset is "c"._||__||__||_
+			Author can't have an INSS when dataset is "c".
 			</iso:assert>
             <iso:assert test="kmehr:item/kmehr:text[
                           (@L='fr' and normalize-space(.)='Je soussigné, Docteur en médecine, certifie avoir interrogé ce jour')
@@ -244,7 +244,7 @@ Iteration   : 2
 	<iso:title>Items structure checks</iso:title>
 	<iso:rule context="kmehr:item">
 			<iso:assert test="count(kmehr:cd[@S = 'CD-ITEM']) + count(kmehr:cd[@S = 'CD-INVOLVED-PARTY']) + count(kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and not(.='principal')]) = 1" id="Item" role="ERROR" flag="structure"  >
-			All items must be codified by one code CD-ITEM, CD-INVOLVED-PARTY  or local 'MMEDIATT-ITEM' and only one. (Number: <iso:value-of select="count(kmehr:cd[@S='CD-ITEM']) + count(kmehr:cd[@S = 'CD-INVOLVED-PARTY']) + count(kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM'])"/>)
+			All items must be codified by one code CD-ITEM, CD-INVOLVED-PARTY  or local 'MMEDIATT-ITEM' and only one. (Number: <iso:value-of select="count(kmehr:cd[@S='CD-ITEM']) + count(kmehr:cd[@S = 'CD-INVOLVED-PARTY']) + count(kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and not(.='principal')])"/>)
 			</iso:assert>
 	</iso:rule>
 	<iso:rule context="kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION' and .='notification']]//kmehr:item/kmehr:cd[@S = 'CD-ITEM']">
@@ -272,7 +272,7 @@ Iteration   : 2
 					    (current()='fitnotealternativecircuit') or
 					    (current()='fitnotetrioconsultation')" 
 					id="Item" role="ERROR" flag="structure"  >
-			Item local code must be one of these: "expectedbirthgivingdate", "maternityleave", "foreignstay" or "principal". (Value: "<iso:value-of select="current()"/>")
+			Item local code must be one of these: "expectedbirthgivingdate", "maternityleave", "foreignstay", "principal", "gmdaccess", "fitnoteworkresumptiondialogue", "fitnoteworkadaptation", "fitnotealternativecircuit" or "fitnotetrioconsultation". (Value: "<iso:value-of select="current()"/>")
 			</iso:assert>
 	</iso:rule>
 	<iso:rule context="kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION' and .='notification']]">
@@ -325,7 +325,7 @@ Iteration   : 2
 			Dataset 'c' can't have maternity leave. (dataset: <iso:value-of select="kmehr:cd[@S='CD-TRANSACTION-INC-NOT']"/>)
 			</iso:assert>
 			<iso:assert test="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='foreignstay']]) &lt; 2" id="Foreign stay" role="ERROR" flag="structure"  >
-			There can be maximum one foreign stay. (Number: <iso:value-of select="count(//kmehr:item[kmehr:cd[@S='CD-ITEM' and .='foreignstay']])"/>)
+			There can be maximum one foreign stay. (Number: <iso:value-of select="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='foreignstay']])"/>)
 			</iso:assert>
 			<iso:assert test="not(../kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='c' or .='a']] and count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM'  and .='foreignstay']]) &gt; 0)" id="Foreign stay" role="ERROR" flag="structure"  >
 			Dataset 'a' and 'c' can't have foreign stay. (dataset: <iso:value-of select="//kmehr:transaction/kmehr:cd[@S='CD-TRANSACTION-INC-NOT']"/>)
@@ -452,7 +452,7 @@ Iteration   : 2
 			</iso:assert>
 	</iso:rule>
 	<iso:rule context="kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION' and .='notification']]//kmehr:item[kmehr:cd[@S='CD-ITEM' and .='contactperson']]/kmehr:content/kmehr:person/kmehr:telecom">
-			<iso:assert test="not(//kmehr:transaction/kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='c'])" id="Foreign stay" role="ERROR" flag="structure"  >
+			<iso:assert test="not(//kmehr:transaction/kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='c'])" id="Contact_Person" role="ERROR" flag="structure"  >
 			Dataset 'c' can't have a telecom in contactperson. (dataset: <iso:value-of select="//kmehr:transaction/kmehr:cd[@S='CD-TRANSACTION-INC-NOT']"/>)
 			</iso:assert>
 	</iso:rule>
