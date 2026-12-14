@@ -263,7 +263,11 @@ Date        : 2026-07-14
 						(current()='maternityleave') or 
 						(current()='foreignstay') or 
 						(current()='principal') or
-						(current()='gmdaccess') " 
+						(current()='gmdaccess') or
+					    (current()='fitnoteworkresumptiondialogue') or
+					    (current()='fitnoteworkadaptation') or
+					    (current()='fitnotealternativecircuit') or
+					    (current()='fitnotetrioconsultation')" 
 					id="Item" role="ERROR" flag="structure"  >
 			Item local code must be one of these: "expectedbirthgivingdate", "maternityleave", "foreignstay" or "principal". (Value: "<iso:value-of select="current()"/>")
 			</iso:assert>
@@ -322,6 +326,21 @@ Date        : 2026-07-14
 			</iso:assert>
 			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and (.='b' or .='c')]) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='gmdaccess']]) = 0" id="Gmd_access" role="ERROR" flag="structure">
 			Dataset 'b' and 'c' can't have gmdaccess item. (Number: <iso:value-of select="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='gmdaccess']])"/>)
+			</iso:assert>
+			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and (.='b' or .='c')]) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and (.='fitnoteworkresumptiondialogue' or .='fitnoteworkadaptation' or .='fitnotealternativecircuit' or .='fitnotetrioconsultation')]]) = 0" id="Fit_note" role="ERROR" flag="structure">
+			Structured fit note items ("fitnoteworkresumptiondialogue", "fitnoteworkadaptation", "fitnotealternativecircuit", "fitnotetrioconsultation") are only allowed in dataset 'a'. (Number in B/C: <iso:value-of select="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and (.='fitnoteworkresumptiondialogue' or .='fitnoteworkadaptation' or .='fitnotealternativecircuit' or .='fitnotetrioconsultation')]])"/>)
+			</iso:assert>
+			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='a']) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnoteworkresumptiondialogue']]) &lt;= 1" id="Fit_note" role="ERROR" flag="structure">
+			In dataset 'a', item "fitnoteworkresumptiondialogue" can appear at most once (0..1). (Number: <iso:value-of select="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnoteworkresumptiondialogue']])"/>)
+			</iso:assert>
+			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='a']) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnoteworkadaptation']]) &lt;= 3" id="Fit_note" role="ERROR" flag="structure">
+			In dataset 'a', item "fitnoteworkadaptation" can appear at most three times (0..3). (Number: <iso:value-of select="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnoteworkadaptation']])"/>)
+			</iso:assert>
+			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='a']) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnotealternativecircuit']]) &lt;= 1" id="Fit_note" role="ERROR" flag="structure">
+			In dataset 'a', item "fitnotealternativecircuit" can appear at most once (0..1). (Number: <iso:value-of select="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnotealternativecircuit']])"/>)
+			</iso:assert>
+			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='a']) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnotetrioconsultation']]) &lt;= 1" id="Fit_note" role="ERROR" flag="structure">
+			In dataset 'a', item "fitnotetrioconsultation" can appear at most once (0..1). (Number: <iso:value-of select="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnotetrioconsultation']])"/>)
 			</iso:assert>
 	</iso:rule>
 </iso:pattern>
@@ -563,4 +582,64 @@ Date        : 2026-07-14
 	</iso:rule>
 </iso:pattern>
 
+<!-- FITNOTE -->
+<iso:pattern id="fitnote.structure.checks">
+	<iso:title>Structured fit note structure checks</iso:title>
+	<iso:rule context="kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION' and .='notification']]//kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnoteworkresumptiondialogue']]">
+		<iso:assert test="count(kmehr:content) = 1" id="Fit_note" role="ERROR" flag="structure">
+		Item "fitnoteworkresumptiondialogue" must contain one (and only one) content element. (Number: <iso:value-of select="count(kmehr:content)"/>)
+		</iso:assert>
+		<iso:assert test="count(kmehr:content/*[local-name()='boolean']) = 1 and count(kmehr:content/*) = 1" id="Fit_note" role="ERROR" flag="structure">
+		Item "fitnoteworkresumptiondialogue" content must contain one (and only one) boolean element and no other content type.
+		</iso:assert>
+		<iso:assert test="not(kmehr:content/*[local-name()='boolean']) or normalize-space(kmehr:content/*[local-name()='boolean']) = 'true'" id="Fit_note" role="ERROR" flag="value">
+		Item "fitnoteworkresumptiondialogue" boolean value must be "true". (Value: "<iso:value-of select="normalize-space(kmehr:content/*[local-name()='boolean'])"/>")
+		</iso:assert>
+	</iso:rule>
+	<iso:rule context="kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION' and .='notification']]//kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnotealternativecircuit']]">
+		<iso:assert test="count(kmehr:content) = 1" id="Fit_note" role="ERROR" flag="structure">
+		Item "fitnotealternativecircuit" must contain one (and only one) content element. (Number: <iso:value-of select="count(kmehr:content)"/>)
+		</iso:assert>
+		<iso:assert test="count(kmehr:content/*[local-name()='boolean']) = 1 and count(kmehr:content/*) = 1" id="Fit_note" role="ERROR" flag="structure">
+		Item "fitnotealternativecircuit" content must contain one (and only one) boolean element and no other content type.
+		</iso:assert>
+		<iso:assert test="not(kmehr:content/*[local-name()='boolean']) or normalize-space(kmehr:content/*[local-name()='boolean']) = 'true'" id="Fit_note" role="ERROR" flag="value">
+		Item "fitnotealternativecircuit" boolean value must be "true". (Value: "<iso:value-of select="normalize-space(kmehr:content/*[local-name()='boolean'])"/>")
+		</iso:assert>
+	</iso:rule>
+	<iso:rule context="kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION' and .='notification']]//kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnotetrioconsultation']]">
+		<iso:assert test="count(kmehr:content) = 1" id="Fit_note" role="ERROR" flag="structure">
+		Item "fitnotetrioconsultation" must contain one (and only one) content element. (Number: <iso:value-of select="count(kmehr:content)"/>)
+		</iso:assert>
+		<iso:assert test="count(kmehr:content/*[local-name()='boolean']) = 1 and count(kmehr:content/*) = 1" id="Fit_note" role="ERROR" flag="structure">
+		Item "fitnotetrioconsultation" content must contain one (and only one) boolean element and no other content type.
+		</iso:assert>
+		<iso:assert test="not(kmehr:content/*[local-name()='boolean']) or normalize-space(kmehr:content/*[local-name()='boolean']) = 'true'" id="Fit_note" role="ERROR" flag="value">
+		Item "fitnotetrioconsultation" boolean value must be "true". (Value: "<iso:value-of select="normalize-space(kmehr:content/*[local-name()='boolean'])"/>")
+		</iso:assert>
+	</iso:rule>
+	<iso:rule context="kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION' and .='notification']]//kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnoteworkadaptation']]">
+		<iso:assert test="count(kmehr:content) = 1" id="Fit_note" role="ERROR" flag="structure">
+		Item "fitnoteworkadaptation" must contain one (and only one) content element. (Number: <iso:value-of select="count(kmehr:content)"/>)
+		</iso:assert>
+		<iso:assert test="count(kmehr:content/kmehr:cd) = 1 and count(kmehr:content/*) = 1" id="Fit_note" role="ERROR" flag="structure">
+		Item "fitnoteworkadaptation" content must contain one (and only one) cd element and no other content type.
+		</iso:assert>
+	</iso:rule>
+	<iso:rule context="kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION' and .='notification']]//kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnoteworkadaptation']]/kmehr:content/kmehr:cd">
+		<iso:assert test="@S='LOCAL' and @SL='MMEDIATT-FITNOTE-WORKADAPTATION'" id="Fit_note" role="ERROR" flag="structure">
+		Item "fitnoteworkadaptation" code must be taken from the LOCAL table MMEDIATT-FITNOTE-WORKADAPTATION. (S: "<iso:value-of select="@S"/>", SL: "<iso:value-of select="@SL"/>")
+		</iso:assert>
+		<iso:assert test="
+		   normalize-space(current())='adaptedworkschedule' or
+		   normalize-space(current())='adaptedfunction' or
+		   normalize-space(current())='adaptedworkplace'" id="Fit_note" role="ERROR" flag="value">
+		Item "fitnoteworkadaptation" value must be one of these: "adaptedworkschedule", "adaptedfunction" or "adaptedworkplace". (Value: "<iso:value-of select="current()"/>")
+		</iso:assert>
+		<iso:assert test="count(ancestor::kmehr:transaction[1]//kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnoteworkadaptation']]/kmehr:content/kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-FITNOTE-WORKADAPTATION' and normalize-space(.) = normalize-space(current())]) = 1" id="Fit_note" role="ERROR" flag="structure">
+		Each code value for "fitnoteworkadaptation" may only be used once within the same transaction. (Duplicate value: "<iso:value-of select="current()"/>")
+		</iso:assert>
+	</iso:rule>
+</iso:pattern>
+	
 </iso:schema>
