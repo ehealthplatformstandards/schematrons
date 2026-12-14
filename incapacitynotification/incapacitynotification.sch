@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 
 Property    : eHealth
-Author      : eh068
-Date        : 2026-07-14
+Date        : 2026-12-14
+Iteration   : 2
 -->
 <iso:schema 	xmlns="http://purl.oclc.org/dsdl/schematron"
 						xmlns:iso="http://purl.oclc.org/dsdl/schematron"
@@ -102,22 +102,11 @@ Date        : 2026-07-14
 <!-- HEADER -->
 <iso:pattern id="header.structure.checks" role="header">
 	<iso:title>Header structure checks</iso:title>
-	<iso:rule context="kmehr:header/kmehr:recipient/kmehr:hcparty/kmehr:id[@S='ID-CBE' and .='0869909460' or .='0308357555']" >
-			<iso:assert test="not(//kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION' and .='notification']]//kmehr:item[kmehr:cd[@S='CD-ITEM' and .='incapacity']]/kmehr:content[kmehr:incapacity/kmehr:incapacityreason/kmehr:cd[@S='CD-INCAPACITYREASON' and .='pregnancy']])" id="Header" role="ERROR" flag="structure" >
-			Pregnancy incapacity reason can't be present if the recipient id is "0869909460" or "0308357555".
-			</iso:assert>
-			<iso:assert test="not(//kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION' and .='notification']]//kmehr:item/kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='expectedbirthgivingdate'])" id="Header" role="ERROR" flag="structure" >
-			Expected birth giving date can't be present if the recipient id is "0869909460" or "0308357555".
-			</iso:assert>
-			<iso:assert test="not(//kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION' and .='notification']]//kmehr:item/kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='maternityleave'])" id="Header" role="ERROR" flag="structure" >
-			Maternity leave can't be present if the recipient id is "0869909460" or "0308357555".
-			</iso:assert>
-	</iso:rule> 
-	<iso:rule context="kmehr:header[//kmehr:transaction/kmehr:item[kmehr:cd[@S='CD-ITEM' and .='incapacity']]/kmehr:content[kmehr:incapacity/kmehr:incapacityreason/kmehr:cd[@S='CD-INCAPACITYREASON' and .='pregnancy']] and //kmehr:patient/kmehr:profession/kmehr:cd[@S='CD-EMPLOYMENTSITUATION' and .='selfemployed']]/kmehr:recipient/kmehr:hcparty/kmehr:id[@S='ID-CBE' and .='0820563481']" >
-			<iso:assert test="count(//kmehr:transaction/kmehr:item/kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='expectedbirthgivingdate']) &gt; 0" id="Expected birth giving date" role="ERROR" flag="structure"  >
+	<iso:rule context="kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION' and .='notification'] and kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and (.='a' or .='b')] and kmehr:item[kmehr:cd[@S='CD-ITEM' and .='incapacity']]/kmehr:content[kmehr:incapacity/kmehr:incapacityreason/kmehr:cd[@S='CD-INCAPACITYREASON' and .='pregnancy']] and //kmehr:patient/kmehr:profession/kmehr:cd[@S='CD-EMPLOYMENTSITUATION' and .='selfemployed']]">
+			<iso:assert test="count(//kmehr:transaction/kmehr:item/kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='expectedbirthgivingdate']) &gt; 0" id="Expected_birth_giving_date" role="ERROR" flag="structure">
 			Expected birth giving date must be present for a female self-employed pregnancy. (Number: <iso:value-of select="count(//kmehr:transaction/kmehr:item/kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='expectedbirthgivingdate'])"/>)
 			</iso:assert>
-			<iso:assert test="count(//kmehr:transaction/kmehr:item/kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='maternityleave']) &gt; 0" id="Maternity leave" role="ERROR" flag="structure"  >
+			<iso:assert test="count(//kmehr:transaction/kmehr:item/kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='maternityleave']) &gt; 0" id="Maternity_leave" role="ERROR" flag="structure">
 			Maternity leave must be present for a female self-employed pregnancy. (Number: <iso:value-of select="count(//kmehr:transaction/kmehr:item/kmehr:cd[@S='CD-ITEM' and .='maternityleave'])"/>)
 			</iso:assert>
 	</iso:rule>
@@ -326,8 +315,14 @@ Date        : 2026-07-14
 			<iso:assert test="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='expectedbirthgivingdate']]) &lt; 2" id="Expected birth giving date" role="ERROR" flag="structure"  >
 			There can be maximum one expected birth giving date. (Number: <iso:value-of select="count(//kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='expectedbirthgivingdate']])"/>)
 			</iso:assert>
+			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='c']) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='expectedbirthgivingdate']]) = 0" id="Expected_birth_giving_date" role="ERROR" flag="structure">
+			Dataset 'c' can't have expected birth giving date. (dataset: <iso:value-of select="kmehr:cd[@S='CD-TRANSACTION-INC-NOT']"/>)
+			</iso:assert>
 			<iso:assert test="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='maternityleave']]) &lt; 2" id="Maternity leave" role="ERROR" flag="structure"  >
 			There can be maximum one maternity leave. (Number: <iso:value-of select="count(//kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='maternityleave']])"/>)
+			</iso:assert>
+			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='c']) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='maternityleave']]) = 0" id="Maternity_leave" role="ERROR" flag="structure">
+			Dataset 'c' can't have maternity leave. (dataset: <iso:value-of select="kmehr:cd[@S='CD-TRANSACTION-INC-NOT']"/>)
 			</iso:assert>
 			<iso:assert test="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='foreignstay']]) &lt; 2" id="Foreign stay" role="ERROR" flag="structure"  >
 			There can be maximum one foreign stay. (Number: <iso:value-of select="count(//kmehr:item[kmehr:cd[@S='CD-ITEM' and .='foreignstay']])"/>)
@@ -403,8 +398,8 @@ Date        : 2026-07-14
 			</iso:assert>
 	</iso:rule>
 	<iso:rule context="kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION' and .='notification']]//kmehr:item[kmehr:cd[@S='CD-ITEM' and .='incapacity']]/kmehr:content[kmehr:incapacity/kmehr:incapacityreason/kmehr:cd[@S='CD-INCAPACITYREASON' and .='pregnancy']]">
-			<iso:assert test="not(//kmehr:transaction/kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='c'])" id="Incapacity reason" role="ERROR" flag="structure"  >
-			Dataset 'c' can't have pregnancy incapacity reason. (dataset: <iso:value-of select="//kmehr:transaction/kmehr:cd[@S='CD-TRANSACTION-INC-NOT']"/>)
+			<iso:assert test="ancestor::kmehr:transaction[1]/kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and (.='a' or .='b')]" id="Incapacity_reason" role="ERROR" flag="structure">
+			Pregnancy incapacity reason is only allowed in datasets 'a' and 'b'. (dataset: <iso:value-of select="ancestor::kmehr:transaction[1]/kmehr:cd[@S='CD-TRANSACTION-INC-NOT']"/>)
 			</iso:assert>
 	</iso:rule>
 </iso:pattern>
