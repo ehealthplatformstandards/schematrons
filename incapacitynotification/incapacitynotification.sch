@@ -265,7 +265,8 @@ Date        : 2026-07-14
 						(current()='expectedbirthgivingdate') or 
 						(current()='maternityleave') or 
 						(current()='foreignstay') or 
-						(current()='principal') " 
+						(current()='principal') or
+						(current()='gmdaccess') " 
 					id="Item" role="ERROR" flag="structure"  >
 			Item local code must be one of these: "expectedbirthgivingdate", "maternityleave", "foreignstay" or "principal". (Value: "<iso:value-of select="current()"/>")
 			</iso:assert>
@@ -318,6 +319,12 @@ Date        : 2026-07-14
 			</iso:assert>
 			<iso:assert test="not(../kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='c' or .='a']] and count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM'  and .='foreignstay']]) &gt; 0)" id="Foreign stay" role="ERROR" flag="structure"  >
 			Dataset 'a' and 'c' can't have foreign stay. (dataset: <iso:value-of select="//kmehr:transaction/kmehr:cd[@S='CD-TRANSACTION-INC-NOT']"/>)
+			</iso:assert>
+			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='a']) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='gmdaccess']]) = 1" id="Gmd_access" role="ERROR" flag="structure">
+			Dataset 'a' must contain one and only one gmdaccess item. (Number: <iso:value-of select="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='gmdaccess']])"/>)
+			</iso:assert>
+			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and (.='b' or .='c')]) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='gmdaccess']]) = 0" id="Gmd_access" role="ERROR" flag="structure">
+			Dataset 'b' and 'c' can't have gmdaccess item. (Number: <iso:value-of select="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='gmdaccess']])"/>)
 			</iso:assert>
 	</iso:rule>
 </iso:pattern>
