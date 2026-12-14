@@ -263,7 +263,11 @@ Date        : 2026-07-14
 						(current()='maternityleave') or 
 						(current()='foreignstay') or 
 						(current()='principal') or
-						(current()='gmdaccess') " 
+						(current()='gmdaccess') or
+					    (current()='fitnoteworkresumptiondialogue') or
+					    (current()='fitnoteworkadaptation') or
+					    (current()='fitnotealternativecircuit') or
+					    (current()='fitnotetrioconsultation')" 
 					id="Item" role="ERROR" flag="structure"  >
 			Item local code must be one of these: "expectedbirthgivingdate", "maternityleave", "foreignstay" or "principal". (Value: "<iso:value-of select="current()"/>")
 			</iso:assert>
@@ -322,6 +326,9 @@ Date        : 2026-07-14
 			</iso:assert>
 			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and (.='b' or .='c')]) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='gmdaccess']]) = 0" id="Gmd_access" role="ERROR" flag="structure">
 			Dataset 'b' and 'c' can't have gmdaccess item. (Number: <iso:value-of select="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='gmdaccess']])"/>)
+			</iso:assert>
+			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and (.='b' or .='c')]) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and (.='fitnoteworkresumptiondialogue' or .='fitnoteworkadaptation' or .='fitnotealternativecircuit' or .='fitnotetrioconsultation')]]) = 0" id="Fit_note" role="ERROR" flag="structure">
+			Structured fit note items ("fitnoteworkresumptiondialogue", "fitnoteworkadaptation", "fitnotealternativecircuit", "fitnotetrioconsultation") are only allowed in dataset 'a'. (Number in B/C: <iso:value-of select="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and (.='fitnoteworkresumptiondialogue' or .='fitnoteworkadaptation' or .='fitnotealternativecircuit' or .='fitnotetrioconsultation')]])"/>)
 			</iso:assert>
 	</iso:rule>
 </iso:pattern>
