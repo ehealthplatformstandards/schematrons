@@ -539,4 +539,31 @@ Date        : 2026-07-14
 	</iso:rule>
 </iso:pattern>
 
+<!-- GMDACCESS -->
+<iso:pattern id="gmdaccess.structure.checks">
+	<iso:title>GMD access structure checks</iso:title>
+	<iso:rule context="kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION' and .='notification']]//kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='gmdaccess']]">
+		<iso:assert test="count(kmehr:content) = 1" id="Gmd_access" role="ERROR" flag="structure">
+		GMD access item must contain one (and only one) content element. (Number: <iso:value-of select="count(kmehr:content)"/>)
+		</iso:assert>
+		<iso:assert test="count(kmehr:content/kmehr:cd) = 1 and count(kmehr:content/*) = 1" id="Gmd_access" role="ERROR" flag="structure">
+		GMD access content must contain one (and only one) cd element and no other content type.
+		</iso:assert>
+	</iso:rule>
+	<iso:rule context="kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION' and .='notification']]//kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='gmdaccess']]/kmehr:content/kmehr:cd">
+		<iso:assert test="@S='LOCAL' and @SL='MMEDIATT-GMDACCESS'" id="Gmd_access" role="ERROR" flag="structure">
+		GMD access code must be taken from the LOCAL table MMEDIATT-GMDACCESS. (S: "<iso:value-of select="@S"/>", SL: "<iso:value-of select="@SL"/>")
+		</iso:assert>
+		<iso:assert test="
+		   current()='hasaccess' or
+		   current()='unregisteredgrouppractice' or
+		   current()='medicaloncallservice' or
+		   current()='emergencydepartment' or
+		   current()='generalpractitionerunavailable' or
+		   current()='otherforcemajeure'" id="Gmd_access" role="ERROR" flag="value">
+		GMD access value must be one of these: "hasaccess", "unregisteredgrouppractice", "medicaloncallservice", "emergencydepartment", "generalpractitionerunavailable" or "otherforcemajeure". (Value: "<iso:value-of select="current()"/>")
+		</iso:assert>
+	</iso:rule>
+</iso:pattern>
+
 </iso:schema>
