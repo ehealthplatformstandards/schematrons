@@ -121,28 +121,42 @@ Date        : 2026-07-14
 			Maternity leave must be present for a female self-employed pregnancy. (Number: <iso:value-of select="count(//kmehr:transaction/kmehr:item/kmehr:cd[@S='CD-ITEM' and .='maternityleave'])"/>)
 			</iso:assert>
 	</iso:rule>
-	<iso:rule context="kmehr:header/kmehr:recipient/kmehr:hcparty/kmehr:id[@S='ID-CBE' and .='0820563481' or @S='ID-EHP' and .='1990002015']">
-		<iso:assert test="
+	<iso:rule context="kmehr:header/kmehr:recipient/kmehr:hcparty/kmehr:id">
+			<iso:assert test="
 			not(
-				//kmehr:transaction/kmehr:item[
-					kmehr:cd[@S='CD-ITEM' and .='incapacity']
-					and kmehr:beginmoment/kmehr:date
-					and kmehr:endmoment/kmehr:date
-					and (
-						(year-from-date(xs:date(normalize-space(kmehr:endmoment/kmehr:date))) * 12 + month-from-date(xs:date(normalize-space(kmehr:endmoment/kmehr:date)))) >
-						(year-from-date(xs:date(normalize-space(kmehr:beginmoment/kmehr:date))) * 12 + month-from-date(xs:date(normalize-space(kmehr:beginmoment/kmehr:date)))) + 12
+			 (@S='ID-CBE' and normalize-space(current()) = '0820563481')
+			 and //kmehr:transaction[kmehr:cd[@S='CD-TRANSACTION-TYPE' and normalize-space(.)='incapacity']]/kmehr:item[
+			  kmehr:cd[@S='CD-ITEM' and normalize-space(.)='incapacity']
+			  and kmehr:beginmoment/kmehr:date
+			  and kmehr:endmoment/kmehr:date
+			  and days-from-duration(xs:date(normalize-space(kmehr:endmoment/kmehr:date)) - xs:date(normalize-space(kmehr:beginmoment/kmehr:date))) + 1 &gt; 21
+			  ]
+			 )
+		    " id="Header" role="ERROR" flag="structure">
+			The maximum duration of an incapacity for work must not exceed 21 calendar days when recipient is CIN (ID-CBE: "0820563481") and CD-TRANSACTION-TYPE is "incapacity".
+			</iso:assert>
+			<iso:assert test="
+			not(
+			 not(@S='ID-CBE' and normalize-space(current()) = '0820563481' and //kmehr:transaction/kmehr:cd[@S='CD-TRANSACTION-TYPE' and normalize-space(.)='incapacity'])
+			 and //kmehr:transaction/kmehr:item[
+			  kmehr:cd[@S='CD-ITEM' and normalize-space(.)='incapacity']
+			  and kmehr:beginmoment/kmehr:date
+			  and kmehr:endmoment/kmehr:date
+			  and (
+			   (year-from-date(xs:date(normalize-space(kmehr:endmoment/kmehr:date))) * 12 + month-from-date(xs:date(normalize-space(kmehr:endmoment/kmehr:date)))) &gt;
+			   (year-from-date(xs:date(normalize-space(kmehr:beginmoment/kmehr:date))) * 12 + month-from-date(xs:date(normalize-space(kmehr:beginmoment/kmehr:date)))) + 12
 
-						or (
-							(year-from-date(xs:date(normalize-space(kmehr:endmoment/kmehr:date))) * 12 + month-from-date(xs:date(normalize-space(kmehr:endmoment/kmehr:date)))) =
-							(year-from-date(xs:date(normalize-space(kmehr:beginmoment/kmehr:date))) * 12 + month-from-date(xs:date(normalize-space(kmehr:beginmoment/kmehr:date)))) + 12
-							and day-from-date(xs:date(normalize-space(kmehr:endmoment/kmehr:date))) >= day-from-date(xs:date(normalize-space(kmehr:beginmoment/kmehr:date)))
-						)
-					)
-				]
+			   or (
+				(year-from-date(xs:date(normalize-space(kmehr:endmoment/kmehr:date))) * 12 + month-from-date(xs:date(normalize-space(kmehr:endmoment/kmehr:date)))) =
+				(year-from-date(xs:date(normalize-space(kmehr:beginmoment/kmehr:date))) * 12 + month-from-date(xs:date(normalize-space(kmehr:beginmoment/kmehr:date)))) + 12
+				and day-from-date(xs:date(normalize-space(kmehr:endmoment/kmehr:date))) &gt;= day-from-date(xs:date(normalize-space(kmehr:beginmoment/kmehr:date)))
+			   )
+			  )
+			 ]
 			)
-		" id="Header" role="ERROR" flag="structure">
-			The endmoment must not be later than 12 months minus one day after the beginmoment when recipient id is "0820563481" or "1990002015".
-		</iso:assert>
+		    " id="Header" role="ERROR" flag="structure">
+			The endmoment must not be later than 12 months minus one day after the beginmoment for all recipients except CIN (ID-CBE: "0820563481") when CD-TRANSACTION-TYPE is "incapacity".
+			</iso:assert>
 	</iso:rule>
 </iso:pattern>
 
