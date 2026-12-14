@@ -330,6 +330,18 @@ Date        : 2026-07-14
 			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and (.='b' or .='c')]) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and (.='fitnoteworkresumptiondialogue' or .='fitnoteworkadaptation' or .='fitnotealternativecircuit' or .='fitnotetrioconsultation')]]) = 0" id="Fit_note" role="ERROR" flag="structure">
 			Structured fit note items ("fitnoteworkresumptiondialogue", "fitnoteworkadaptation", "fitnotealternativecircuit", "fitnotetrioconsultation") are only allowed in dataset 'a'. (Number in B/C: <iso:value-of select="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and (.='fitnoteworkresumptiondialogue' or .='fitnoteworkadaptation' or .='fitnotealternativecircuit' or .='fitnotetrioconsultation')]])"/>)
 			</iso:assert>
+			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='a']) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnoteworkresumptiondialogue']]) &lt;= 1" id="Fit_note" role="ERROR" flag="structure">
+			In dataset 'a', item "fitnoteworkresumptiondialogue" can appear at most once (0..1). (Number: <iso:value-of select="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnoteworkresumptiondialogue']])"/>)
+			</iso:assert>
+			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='a']) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnoteworkadaptation']]) &lt;= 3" id="Fit_note" role="ERROR" flag="structure">
+			In dataset 'a', item "fitnoteworkadaptation" can appear at most three times (0..3). (Number: <iso:value-of select="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnoteworkadaptation']])"/>)
+			</iso:assert>
+			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='a']) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnotealternativecircuit']]) &lt;= 1" id="Fit_note" role="ERROR" flag="structure">
+			In dataset 'a', item "fitnotealternativecircuit" can appear at most once (0..1). (Number: <iso:value-of select="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnotealternativecircuit']])"/>)
+			</iso:assert>
+			<iso:assert test="not(kmehr:cd[@S='CD-TRANSACTION-INC-NOT' and .='a']) or count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnotetrioconsultation']]) &lt;= 1" id="Fit_note" role="ERROR" flag="structure">
+			In dataset 'a', item "fitnotetrioconsultation" can appear at most once (0..1). (Number: <iso:value-of select="count(kmehr:item[kmehr:cd[@S='LOCAL' and @SL='MMEDIATT-ITEM' and .='fitnotetrioconsultation']])"/>)
+			</iso:assert>
 	</iso:rule>
 </iso:pattern>
 
