@@ -2,7 +2,7 @@
    <schematron>
        <name>incapacitynotification_v2</name>
        <path>https://raw.githubusercontent.com/ehealthplatformstandards/schematrons/iteration_2_acc/incapacitynotification/incapacitynotification.sch</path>
-       <hash>nfEkTOh0XTM9PieZTX13VsnQ4MPiIcQLsIAFR5d6b/k=</hash>
+       <hash>5b60JGvFjjUYGkJ0JXu0jHnM33KdiLoxTLyj3DluJAA=</hash>
    </schematron>
    <schematron>
        <name>incapacitynotification</name>
