@@ -187,6 +187,14 @@ Iteration   : 2
 			<iso:assert test=". ge ../kmehr:beginmoment" id="Dates" role="ERROR" flag="structure">
 			Beginmoment must be before endmoment.
 			</iso:assert>
+			<iso:assert test="kmehr:date" id="Dates" role="ERROR" flag="structure">
+			Endmoment must be a date.
+			</iso:assert>
+		</iso:rule>
+		<iso:rule context="kmehr:beginmoment">
+			<iso:assert test="kmehr:date" id="Dates" role="ERROR" flag="structure">
+			Beginmoment must be a date.
+			</iso:assert>
 		</iso:rule>
 	</iso:pattern>
 	<!-- DATASET B SPECIFIC RULES -->
